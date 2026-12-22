@@ -16,15 +16,22 @@ h1{font:700 40px/1.3 "Dancing Script",cursive;color:#ffe29a}
 button{font:700 20px Quicksand,system-ui,sans-serif;height:60px;border:1px solid #ffffff33;border-radius:20px;background:#ffffff18;color:#fff}
 button:active{background:#ff8fb1}
 #card,#again{display:none}
-#paper{position:relative;margin:auto;width:100%;max-width:380px;background:#fff1ee;color:#6a2942;padding:30px 20px 20px 40px;border-radius:6px;box-shadow:8px 9px 0 #f3d98b,0 16px 40px #000a;transform:rotate(-1deg);text-align:center}
+#paper{position:relative;margin:auto;width:100%;max-width:380px;background:#fff1ee;color:#6a2942;padding:40px 20px 20px 40px;border-radius:6px;box-shadow:8px 9px 0 #f3d98b,0 16px 40px #000a;transform:rotate(-1deg);text-align:center}
 #paper::before{content:"";position:absolute;left:12px;top:44px;bottom:12px;width:12px;background:radial-gradient(circle,#2a1020 5px,transparent 6px) 0 0/12px 27px}
-#paper::after{content:"🎀";position:absolute;right:8px;top:-20px;font-size:42px}
+#paper::after{content:"🎀";position:absolute;right:-10px;top:-32px;font-size:40px}
+#paper p{white-space:pre-line}
 h2{font:700 34px "Dancing Script",cursive;color:#d6336c}
 #paper p{margin-top:10px}
 #paper p:nth-of-type(3){font-size:18px;font-weight:700;color:#d6336c}
 #paper p:nth-of-type(4){font:700 30px "Dancing Script",cursive;text-align:right;color:#1f6b45}
 #paper button{margin-top:14px;height:42px;padding:0 18px;font-size:14px;background:#d6336c}
 #again{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));height:44px;padding:0 20px;font-size:15px;background:#d6336c;white-space:nowrap}
+#view{position:fixed;inset:0;display:none;background:#2a1c22}
+#view video{width:100%;height:100%;object-fit:cover}
+#mc{position:absolute;left:0;right:0;top:calc(9% + env(safe-area-inset-top));text-align:center;white-space:nowrap;font:700 36px "Dancing Script",cursive;color:#fff3c4}
+#mc span{display:inline-block;white-space:pre;animation:nhay 2.4s ease-in-out infinite}
+@keyframes nhay{0%,100%{transform:translateY(0);text-shadow:0 0 6px #ffb020,0 1px 4px #000a}50%{transform:translateY(-7px);text-shadow:0 0 18px #ffd36b,0 0 34px #ff8a3d}}
+#wipe{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle,#fff,#cfe0ff 40%,#111c45);clip-path:circle(0);display:flex;align-items:center;justify-content:center;font-size:64px}
 </style></head><body>
 <audio id="nhac" src="nhac.m4a" loop preload="auto"></audio>
 <canvas id="c"></canvas>
@@ -33,13 +40,15 @@ h2{font:700 34px "Dancing Script",cursive;color:#d6336c}
  <p id="msg">Em Nhập Mật Khẩu Để Mở Quà Nhé 🎁</p>
  <div id="dots">♡♡♡♡</div><div id="pad"></div>
 </section>
+<div id="view"><video src="noel.mp4" muted loop playsinline preload="auto"></video><div id="mc"></div></div>
+<div id="wipe">❄️🎄❄️</div>
 <section id="card" class="over"><div id="paper">
  <h2>Merry Christmas 🥰</h2><p></p><p></p><p></p><p></p>
  <button id="hide">Ngắm Cảnh Noel 🎄</button>
 </div></section>
 <button id="again">Đọc Lại Thiệp 💌</button>
 <script>
-const PASS="2708",TEXT=["Sắp đến ngày lễ Giáng Sinh, trời đã bắt đầu lạnh rồi, Em nhớ mặc áo ấm vào nhé ♡", "Anh gửi tới Em một vài lời chúc nho nhỏ. Chúc Em có một Giáng Sinh an lành, ấm áp, ngập tràn yêu thương cùng những điều hạnh phúc nhất. Mong Em sẽ luôn nở nụ cười xinh trên môi, và mong rằng những điều tốt đẹp sẽ đến bên Em.", "Giáng Sinh Vui Vẻ Nhé, Thùy Linh!", "Huy Hoàng"];
+const PASS="2708",TEXT=["Sắp đến ngày lễ Giáng Sinh, trời đã bắt đầu lạnh rồi, Em nhớ mặc áo ấm vào nhé ♡", "Anh gửi tới Em một vài lời chúc nho nhỏ. Chúc Em có một Giáng Sinh an lành, ấm áp, ngập tràn yêu thương cùng những điều hạnh phúc nhất. Mong Em sẽ luôn nở nụ cười xinh trên môi, và mong rằng những điều tốt đẹp sẽ đến bên Em.", "Giáng Sinh Vui Vẻ Nhé,\nThùy Linh!", "Huy Hoàng"];
 const $=s=>document.querySelector(s),c=$('#c'),g=c.getContext('2d');
 let W,H,start=0,code='',timer,hearts=[];
 function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
@@ -59,8 +68,17 @@ function card(){
  ps.forEach((p,i)=>{p.style.minHeight='';p.textContent=TEXT[i];p.style.minHeight=p.offsetHeight+'px';p.textContent=''});
  let l=0,i=0;timer=setInterval(()=>{if(l>=TEXT.length)return clearInterval(timer);ps[l].textContent=TEXT[l].slice(0,++i);if(i>=TEXT[l].length){l++;i=0}},40);
 }
-$('#hide').onclick=()=>{$('#card').style.display='none';$('#again').style.display='block'};
-$('#again').onclick=card;
+const vid=$('#view video');
+[...'Merry Christmas\n~LinA~'].forEach((ch,i)=>{if(ch==='\n'){$('#mc').append(document.createElement('br'));return}const e=document.createElement('span');e.textContent=ch;e.style.animationDelay=i*.1+'s';$('#mc').append(e)});
+let busy=false;
+function wipe(swap){
+ if(busy)return;busy=true;const w=$('#wipe');
+ const a=w.animate([{clipPath:'circle(0%)'},{clipPath:'circle(100%)'}],{duration:650,easing:'ease-in',fill:'forwards'});
+ a.onfinish=()=>{swap();const b=w.animate([{clipPath:'circle(100%)',opacity:1},{clipPath:'circle(100%)',opacity:0}],{duration:800,delay:150,fill:'forwards'});
+  b.onfinish=()=>{a.cancel();b.cancel();busy=false}};
+}
+$('#hide').onclick=()=>{vid.currentTime=0;vid.play().catch(()=>{});wipe(()=>{$('#card').style.display='none';$('#view').style.display='block';$('#again').style.display='block'})};
+$('#again').onclick=()=>wipe(()=>{$('#view').style.display='none';$('#again').style.display='none';vid.pause();setTimeout(card,2800)});
 c.onclick=e=>{for(let i=0;i<8;i++)hearts.push({x:e.clientX,y:e.clientY,vx:Math.random()*80-40,vy:-40-Math.random()*90,a:1})};
 
 const R=Math.random,snow=Array.from({length:100},()=>({x:R(),y:R(),r:R()*2.2+.8,v:R()*.05+.025}));
